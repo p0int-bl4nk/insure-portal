@@ -161,9 +161,9 @@ test("checks ages against the member's relation", async ({ page }) => {
 
   await field(page, "Date of birth").fill(SELF.dateOfBirth);
   await nextMember(page);
-  await fillMember(page, { ...CHILD, dateOfBirth: dobForAge(18) });
+  await fillMember(page, { ...CHILD, dateOfBirth: dobForAge(26) });
   await continueButton(page).click();
-  await expect(page.getByText("Children must be under 18.")).toBeVisible();
+  await expect(page.getByText("Children must be 25 or younger.")).toBeVisible();
   await expect(heading(page)).toHaveText("Member details");
 });
 

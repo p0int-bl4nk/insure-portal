@@ -1,4 +1,5 @@
 import {
+  AGE_LIMITS,
   Category,
   CATEGORY_LABELS,
   MAX_CHILDREN,
@@ -169,7 +170,8 @@ export const CoverStep = () => {
           {childCount > 0 && (
             <div className="flex items-center justify-between gap-3 text-xs">
               <span className="text-muted-foreground">
-                Children under 18, up to {MAX_CHILDREN}
+                Children up to {AGE_LIMITS[Relation.Child].max} years, up to{" "}
+                {MAX_CHILDREN}
               </span>
               <div className="border-border flex items-center border">
                 <Button

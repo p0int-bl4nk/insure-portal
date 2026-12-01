@@ -114,6 +114,18 @@ const issuePaths = (input: unknown) => {
   return result.success ? [] : result.error.issues.map((i) => i.path.join("."));
 };
 
+/** Issue paths for a lead whose holder's Emirates ID expires on this date. */
+const selfExpiryIssues = (emiratesIdExpiry: Date) => {
+  const input = validLead();
+  if (input.members.self) {
+    input.members.self.documents = {
+      ...person("Rahul", 34).documents,
+      emiratesIdExpiry,
+    };
+  }
+  return issuePaths(input);
+};
+
 /** Name-field issue paths for a lead whose holder has these names. */
 const nameIssues = (firstName: string, lastName: string, middleName = "") => {
   const input = validLead();
@@ -224,7 +236,7 @@ describe("lead schema", () => {
     if (input.members.self) {
       input.members.self.dateOfBirth = dobAged(17);
     }
-    input.members.children = [{ ...person("Aarav", 18), gender: Gender.Male }];
+    input.members.children = [{ ...person("Aarav", 26), gender: Gender.Male }];
 
     expect(issuePaths(input)).toStrictEqual(
       expect.arrayContaining([
@@ -234,11 +246,25 @@ describe("lead schema", () => {
     );
   });
 
+  it("accepts children up to 25", () => {
+    const input = validLead();
+    input.members.children = [{ ...person("Aarav", 25), gender: Gender.Male }];
+
+    expect(issuePaths(input)).not.toContain("members.children.0.dateOfBirth");
+  });
+
   it("limits the policy start date to the next 30 days", () => {
     const input = validLead();
     input.policy.startDate = addDays(today, 31);
 
     expect(issuePaths(input)).toContain("policy.startDate");
+  });
+
+  it("accepts an Emirates ID expiring up to 10 years ahead", () => {
+    expect(selfExpiryIssues(addYears(today, 10))).toStrictEqual([]);
+    expect(selfExpiryIssues(addDays(addYears(today, 10), 1))).toStrictEqual([
+      "members.self.documents.emiratesIdExpiry",
+    ]);
   });
 
   it("asks for the previous policy's expiry only when there was one", () => {
