@@ -9,7 +9,9 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "check": "ultracite check",
-    "fix": "ultracite fix"
+    "fix": "ultracite fix",
+    "deploy:prod": "pnpm --filter web deploy:prod",
+    "deploy:dev": "pnpm --filter web deploy:dev"
   },
   "devDependencies": {
     "oxfmt": "0.79.0",

@@ -36,22 +36,26 @@ The Turnstile human check is **off by default** locally. To try it, set `TURNSTI
 
 Root scripts run the task across every package via Turborepo:
 
-| Command          | What it does                             |
-| ---------------- | ---------------------------------------- |
-| `pnpm dev`       | Web SPA + Worker dev server (`apps/web`) |
-| `pnpm build`     | Production build of the web app          |
-| `pnpm typecheck` | TypeScript across all packages           |
-| `pnpm test`      | Vitest across all packages               |
-| `pnpm test:e2e`  | Playwright browser tests of the wizard   |
-| `pnpm check`     | Ultracite lint + format check            |
-| `pnpm fix`       | Ultracite autofix + format               |
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Web SPA + Worker dev server (`apps/web`) |
+| `pnpm build` | Production build of the web app |
+| `pnpm typecheck` | TypeScript across all packages |
+| `pnpm test` | Vitest across all packages |
+| `pnpm test:e2e` | Playwright browser tests of the wizard |
+| `pnpm check` | Ultracite lint + format check |
+| `pnpm fix` | Ultracite autofix + format |
+| `pnpm deploy:prod` | Check, typecheck, test, build and deploy the prod Worker (`pb-alumni.com`) |
+| `pnpm deploy:dev` | The same for the dev Worker |
 
 A few scripts only make sense for `apps/web` and are run with `pnpm --filter web <script>`:
 
 | Command | What it does |
 | --- | --- |
 | `build:dev` | Build with `CLOUDFLARE_ENV=dev`, for deploying the dev Worker |
-| `deploy` | `wrangler deploy`, deploying whatever the last build produced |
+| `verify` | The CI gate: `check`, `typecheck` and `test` across the workspace |
+| `deploy:prod` | `verify`, then build with the real Turnstile site key and deploy the prod Worker |
+| `deploy:dev` | `verify`, then build with the always-pass Turnstile key and deploy the dev Worker |
 | `preview` | `vite preview`, serving whichever build ran last |
 | `cf-typegen` | Regenerate `worker/worker-configuration.d.ts` from `wrangler.jsonc` |
 | `sheet:init` | Create/update the `Leads` and `Members` tabs; needs `SPREADSHEET_ID=<id>` inline |
@@ -78,11 +82,7 @@ The app runs as two Cloudflare Workers, built from `apps/web/wrangler.jsonc`: th
 4. Replace `REPLACE_WITH_PROD_SHEET_ID` in `apps/web/wrangler.jsonc`'s top-level `vars.SPREADSHEET_ID` with the prod Sheet ID, then run `pnpm --filter web cf-typegen` and commit both files. Do this before any prod build or deploy.
 5. Create the Turnstile widget for the hostname `insure-portal.<sub>.workers.dev` and keep its site and secret keys. The dev Worker doesn't need one: it uses Cloudflare's always-pass test keys.
 6. Create the Google Chat space and its incoming webhook URL. On `sheet_write_failed` or `turnstile_unreachable`, the prod Worker posts the event and lead ID there. All logs go to Workers Logs. Then create the replay key pair (`pnpm --filter web replay:keygen`), store the private key file somewhere safe outside the repo, and set the printed public key as `REPLAY_PUBLIC_KEY` in both `vars` blocks of `apps/web/wrangler.jsonc`. It's public, so it isn't a secret.
-7. Do the first deploy, to create both Workers. Builds read `VITE_*` from `apps/web/.env`, which has Turnstile off for local work, so pass them inline:
-   ```sh
-   VITE_TURNSTILE_ENABLED=true VITE_TURNSTILE_SITE_KEY=<real site key> pnpm --filter web build && pnpm --filter web deploy
-   VITE_TURNSTILE_ENABLED=true VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA pnpm --filter web build:dev && pnpm --filter web deploy
-   ```
+7. Do the first deploy, to create both Workers: `pnpm deploy:prod` and `pnpm deploy:dev`. They pass the Turnstile `VITE_*` values inline, since `apps/web/.env` has Turnstile off for local work. After a Turnstile site key change, update it in `deploy:prod` in `apps/web/package.json` too.
 8. Set the secrets for each Worker. Until they're set, `/api/lead` returns 503 and logs `config_invalid`.
    ```sh
    pnpm --filter web exec wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON   # prod service account
