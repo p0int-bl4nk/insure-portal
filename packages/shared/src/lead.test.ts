@@ -224,7 +224,7 @@ describe("lead schema", () => {
     if (input.members.self) {
       input.members.self.dateOfBirth = dobAged(17);
     }
-    input.members.children = [{ ...person("Aarav", 18), gender: Gender.Male }];
+    input.members.children = [{ ...person("Aarav", 26), gender: Gender.Male }];
 
     expect(issuePaths(input)).toStrictEqual(
       expect.arrayContaining([
@@ -232,6 +232,13 @@ describe("lead schema", () => {
         "members.children.0.dateOfBirth",
       ])
     );
+  });
+
+  it("accepts children up to 25", () => {
+    const input = validLead();
+    input.members.children = [{ ...person("Aarav", 25), gender: Gender.Male }];
+
+    expect(issuePaths(input)).not.toContain("members.children.0.dateOfBirth");
   });
 
   it("limits the policy start date to the next 30 days", () => {

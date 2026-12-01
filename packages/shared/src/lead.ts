@@ -232,7 +232,7 @@ const conditions = z
 
 const ageRangeMessage = (relation: Relation) =>
   relation === Relation.Child
-    ? `Children must be under ${AGE_LIMITS[Relation.Child].max + 1}.`
+    ? `Children must be ${AGE_LIMITS[Relation.Child].max} or younger.`
     : `Must be ${AGE_LIMITS[relation].min} to ${AGE_LIMITS[relation].max} years old.`;
 
 /** What every member is asked on their tab, plus their health answers (step 4). */
@@ -419,7 +419,7 @@ export const listMembers = <T extends AnyMembers>(
   return entries;
 };
 
-/** Smoker is asked of adults; only children are under 18. */
+/** Smoker is asked of everyone 18 or older, including adult children. */
 export const asksSmoker = (age: number): boolean => age >= ADULT_AGE;
 
 /** Pregnancy is asked of married women aged 18–55. */

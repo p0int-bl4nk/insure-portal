@@ -158,7 +158,7 @@ export const MEASUREMENTS = {
 export const AGE_LIMITS: Record<Relation, { min: number; max: number }> = {
   [Relation.Self]: { min: 18, max: 99 },
   [Relation.Spouse]: { min: 18, max: 99 },
-  [Relation.Child]: { min: 0, max: 17 },
+  [Relation.Child]: { min: 0, max: 25 },
   [Relation.Father]: { min: 18, max: 99 },
   [Relation.Mother]: { min: 18, max: 99 },
 };
