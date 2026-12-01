@@ -25,7 +25,7 @@ export const BrandMark = () => (
 );
 
 const POINTS = [
-  "Plans from licensed UAE insurers",
+  "In-patient cover applicable in UAE & India*",
   "Cover yourself, your spouse, children and parents",
   "An advisor calls you — no obligation",
 ];
@@ -41,7 +41,7 @@ const SidePanel = ({ step }: { step: number }) => (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-3">
         <h2 className="text-2xl leading-tight font-semibold text-balance xl:text-3xl">
-          Health insurance quotes for your family in the UAE
+          Health insurance for your family
         </h2>
         <p className="text-primary-foreground/80 text-xs leading-relaxed">
           Answer a few questions and an advisor will contact you with plans that
