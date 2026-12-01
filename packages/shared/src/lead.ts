@@ -85,7 +85,7 @@ export const DATE_WINDOWS = {
   })) satisfies DateWindow,
   emiratesIdExpiry: ((today) => ({
     from: today,
-    to: addDays(today, 3650),
+    to: addYears(today, 10),
   })) satisfies DateWindow,
 };
 
@@ -207,7 +207,7 @@ const documentsSchema = z
         emiratesId,
         emiratesIdExpiry: dateWithin(
           DATE_WINDOWS.emiratesIdExpiry,
-          "Enter an expiry date that hasn't passed."
+          "Enter an expiry date from today up to 10 years ahead."
         ),
       }),
       z.object({
