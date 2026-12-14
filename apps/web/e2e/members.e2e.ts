@@ -12,7 +12,6 @@ import {
   heading,
   memberTab,
   nextMember,
-  pick,
   reachMembers,
   SELF,
   SPOUSE,
@@ -85,10 +84,7 @@ test("checks the open tab before moving to the next", async ({ page }) => {
     "Enter a date.",
     "Choose a nationality.",
     "Choose the emirate that issued the visa.",
-    "Enter the visa file number.",
     "Enter the 15-digit Emirates ID starting with 784.",
-    // A blank passport gets the format message: the form sends "".
-    "Use 5–20 letters and digits.",
     "Enter the height in cm.",
     "Enter the weight in kg.",
   ]) {
@@ -106,9 +102,7 @@ test("rejects values in the wrong format", async ({ page }) => {
   await fillMember(page, SELF);
 
   await field(page, "First name").fill("Arjun2");
-  await field(page, "Visa file number").fill("2020-1234");
   await field(page, "Emirates ID").fill("123");
-  await field(page, "Passport number").fill("N1");
   await field(page, "Height (cm)").fill("20");
   await field(page, "Weight (kg)").fill("0");
   await continueButton(page).click();
@@ -118,12 +112,8 @@ test("rejects values in the wrong format", async ({ page }) => {
     panel.getByText("Use letters, hyphens or apostrophes only.")
   ).toBeVisible();
   await expect(
-    panel.getByText("Use the format 201/2020/1234567.")
-  ).toBeVisible();
-  await expect(
     panel.getByText("Enter the 15-digit Emirates ID starting with 784.")
   ).toBeVisible();
-  await expect(panel.getByText("Use 5–20 letters and digits.")).toBeVisible();
   await expect(
     panel.getByText("Enter the height in cm from 40 to 250.")
   ).toBeVisible();
@@ -133,18 +123,10 @@ test("rejects values in the wrong format", async ({ page }) => {
   await expect(heading(page)).toHaveText("Member details");
 });
 
-test("accepts hyphenated names and formats the visa file number", async ({
-  page,
-}) => {
+test("accepts hyphenated names", async ({ page }) => {
   await reachMembers(page, "Self Only");
-  await fillMember(page, { ...SELF, visaFileNumber: "20120201234567" });
+  await fillMember(page, SELF);
   await field(page, "Last name").fill("Al-Mansoori");
-  await expect(field(page, "Visa file number")).toHaveValue("201/2020/1234567");
-
-  await field(page, "Visa file number").fill("201.2020.1.1234567");
-  await expect(field(page, "Visa file number")).toHaveValue(
-    "201/2020/1/1234567"
-  );
 
   await field(page, "Weight (kg)").fill("3.4");
   await continueButton(page).click();
@@ -167,18 +149,8 @@ test("checks ages against the member's relation", async ({ page }) => {
   await expect(heading(page)).toHaveText("Member details");
 });
 
-test("e-visa only swaps the Emirates ID for a UID", async ({ page }) => {
+test("formats the Emirates ID", async ({ page }) => {
   await reachMembers(page, "Self Only");
-
-  await pick(page, "I have only an e-visa.", "Yes");
-  await expect(field(page, "UID number")).toBeVisible();
-  await expect(field(page, "Emirates ID")).toHaveCount(0);
-  await expect(field(page, "Emirates ID expiry date")).toHaveCount(0);
-
-  await pick(page, "I have only an e-visa.", "No");
-  await expect(field(page, "UID number")).toHaveCount(0);
-  await expect(field(page, "Emirates ID")).toBeVisible();
-  await expect(field(page, "Emirates ID expiry date")).toBeVisible();
 
   const emiratesId = field(page, "Emirates ID");
   await emiratesId.fill("784199012345671");

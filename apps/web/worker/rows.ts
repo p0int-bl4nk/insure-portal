@@ -73,6 +73,14 @@ const LEAD_COLUMNS = [
   ["member_count", ({ members }) => members.length],
   ["any_ped", ({ lead }) => yesNo(lead.hasPed)],
   [
+    "hospitalized_last_12_months",
+    ({ lead }) => yesNo(lead.hospitalizedLast12Months),
+  ],
+  [
+    "planned_treatment_next_6_months",
+    ({ lead }) => yesNo(lead.plannedTreatmentNext6Months),
+  ],
+  [
     "any_smoker",
     ({ members }) => yesNo(members.some(({ member }) => member.smoker)),
   ],
@@ -83,13 +91,6 @@ const LEAD_COLUMNS = [
   ["max_age", ({ members }) => Math.max(...members.map(({ age }) => age ?? 0))],
 
   ["policy_start_date", ({ lead }) => formatDmy(lead.policy.startDate)],
-  [
-    "previous_policy_expiry",
-    ({ lead }) =>
-      lead.policy.hasPreviousPolicy
-        ? formatDmy(lead.policy.previousPolicyExpiry)
-        : "",
-  ],
   ["income_range", ({ lead }) => INCOME_RANGE_LABELS[lead.contact.incomeRange]],
   ["occupation", ({ lead }) => OCCUPATION_LABELS[lead.contact.occupation]],
 
@@ -115,24 +116,7 @@ const MEMBER_COLUMNS = [
   ["nationality", ({ member }) => countryName(member.nationality)],
 
   ["visa_emirate", ({ member }) => EMIRATE_LABELS[member.visaEmirate]],
-  ["visa_file_number", ({ member }) => member.visaFileNumber],
-  ["passport_number", ({ member }) => member.passportNumber],
-  ["e_visa_only", ({ member }) => yesNo(member.documents.eVisaOnly)],
-  [
-    "emirates_id",
-    ({ member: { documents } }) =>
-      documents.eVisaOnly ? "" : documents.emiratesId,
-  ],
-  [
-    "emirates_id_expiry",
-    ({ member: { documents } }) =>
-      documents.eVisaOnly ? "" : formatDmy(documents.emiratesIdExpiry),
-  ],
-  [
-    "uid_number",
-    ({ member: { documents } }) =>
-      documents.eVisaOnly ? documents.uidNumber : "",
-  ],
+  ["emirates_id", ({ member }) => member.emiratesId],
 
   ["height_cm", ({ member }) => member.heightCm],
   ["weight_kg", ({ member }) => member.weightKg],

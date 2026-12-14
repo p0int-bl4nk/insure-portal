@@ -1,5 +1,5 @@
 import { DATE_WINDOWS, DECLARATION } from "@insure/shared";
-import { Controller, useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -7,23 +7,15 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldLegend,
-  FieldSet,
 } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 
-import { YesNoChoice } from "./choice-group";
 import { DateField } from "./date-field";
 import { describedBy, errorId } from "./form";
 import type { LeadFormValues } from "./form";
 
 export const PolicyStep = () => {
   const { control } = useFormContext<LeadFormValues>();
-
-  const hasPreviousPolicy = useWatch({
-    control,
-    name: "policy.hasPreviousPolicy",
-  });
 
   return (
     <FieldGroup>
@@ -34,37 +26,6 @@ export const PolicyStep = () => {
           description="Any day from today up to 30 days ahead."
           window={DATE_WINDOWS.policyStart}
         />
-
-        <Controller
-          control={control}
-          name="policy.hasPreviousPolicy"
-          render={({ field, fieldState }) => (
-            <FieldSet data-invalid={fieldState.invalid || undefined}>
-              <FieldLegend id="previous-policy-legend" variant="label">
-                Do you have a current or recent health policy?
-              </FieldLegend>
-              <YesNoChoice
-                aria-labelledby="previous-policy-legend"
-                value={field.value}
-                onChange={field.onChange}
-                invalid={fieldState.invalid}
-                aria-describedby={describedBy(field.name, fieldState.invalid)}
-              />
-              <FieldError
-                id={errorId(field.name)}
-                errors={[fieldState.error]}
-              />
-            </FieldSet>
-          )}
-        />
-
-        {hasPreviousPolicy && (
-          <DateField
-            name="policy.previousPolicyExpiry"
-            label="Policy expiry date"
-            window={DATE_WINDOWS.previousPolicyExpiry}
-          />
-        )}
       </section>
 
       <Separator />

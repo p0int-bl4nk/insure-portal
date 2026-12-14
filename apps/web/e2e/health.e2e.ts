@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import {
+  answerHistoryNo,
   backButton,
   CHILD,
   choiceGroup,
@@ -95,8 +96,9 @@ test("every question must be answered", async ({ page }) => {
 
   // The lifestyle rule only runs once the PED question is answered, so the
   // errors come in two rounds.
-  await expect(unanswered).toHaveCount(1);
+  await expect(unanswered).toHaveCount(3);
   await pick(page, PED_QUESTION, "No");
+  await answerHistoryNo(page);
   await continueButton(page).click();
   // Two smoker questions and one pregnancy question.
   await expect(unanswered).toHaveCount(3);
@@ -106,6 +108,7 @@ test("every question must be answered", async ({ page }) => {
 test("Yes to conditions needs at least one ticked", async ({ page }) => {
   await reachHealth(page, "Self Only", {}, [SELF]);
   await pick(page, "Arjun (Self) smokes or uses tobacco", "No");
+  await answerHistoryNo(page);
 
   await pick(page, PED_QUESTION, "Yes");
   await continueButton(page).click();
@@ -163,6 +166,7 @@ test("answers that stop applying after a date of birth change are dropped", asyn
     SPOUSE,
   ]);
   await pick(page, PED_QUESTION, "No");
+  await answerHistoryNo(page);
   await pick(page, "Arjun (Self) smokes or uses tobacco", "No");
   await pick(page, "Priya (Spouse) smokes or uses tobacco", "No");
   await pick(page, "Priya (Spouse) is currently pregnant", "Yes");

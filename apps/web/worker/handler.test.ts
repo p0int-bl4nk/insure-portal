@@ -32,13 +32,7 @@ const person = (firstName: string, age: number) => ({
   dateOfBirth: addYears(today, -age),
   nationality: "IN" as const,
   visaEmirate: Emirate.Dubai,
-  documents: {
-    eVisaOnly: false as const,
-    emiratesId: "784-1990-1234567-1",
-    emiratesIdExpiry: addYears(today, 2),
-  },
-  visaFileNumber: "201/2020/1234567",
-  passportNumber: "P1234567",
+  emiratesId: "784-1990-1234567-1",
   heightCm: 175,
   weightKg: 72,
   conditions: [],
@@ -63,9 +57,10 @@ const lead: LeadInput = {
     spouse: { ...person("Priya", 31), gender: Gender.Female, pregnant: false },
   },
   hasPed: true,
+  hospitalizedLast12Months: false,
+  plannedTreatmentNext6Months: false,
   policy: {
     startDate: addDays(today, 7),
-    hasPreviousPolicy: false,
   },
   consent: true,
 };
@@ -153,7 +148,6 @@ describe("handler", () => {
       age: 34,
       marital_status: "Married",
       emirates_id: "784199012345671",
-      uid_number: "",
       conditions: "Diabetes",
     });
   });

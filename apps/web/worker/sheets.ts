@@ -70,6 +70,29 @@ const widen = (
       ]
     : [];
 
+/** Clears header cells left past the last column by an older, wider header row. */
+const clearStaleHeaders = (
+  sheetId: number | undefined,
+  columnCount: number | undefined,
+  needed: number
+) =>
+  sheetId !== undefined && columnCount !== undefined && columnCount > needed
+    ? [
+        {
+          updateCells: {
+            range: {
+              sheetId,
+              startRowIndex: 0,
+              endRowIndex: 1,
+              startColumnIndex: needed,
+              endColumnIndex: columnCount,
+            },
+            fields: "userEnteredValue,userEnteredFormat.textFormat.bold",
+          },
+        },
+      ]
+    : [];
+
 /** Literal cell values only: strings are never parsed as formulas. */
 const toRow = (cells: Cell[]) => ({
   values: cells.map((cell) => ({
@@ -225,6 +248,11 @@ export const ensureTabs = async (
     body: JSON.stringify({
       requests: Object.entries(headers).flatMap(([title, row]) => [
         ...widen(ids.get(title), columnCounts.get(title), row.length),
+        ...clearStaleHeaders(
+          ids.get(title),
+          columnCounts.get(title),
+          row.length
+        ),
         {
           updateCells: {
             start: { sheetId: ids.get(title), rowIndex: 0, columnIndex: 0 },

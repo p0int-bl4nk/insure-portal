@@ -332,7 +332,14 @@ export const LeadWizard = () => {
       }
 
       case Step.Health: {
-        if (!(await trigger(["hasPed", "members"]))) {
+        if (
+          !(await trigger([
+            "hasPed",
+            "hospitalizedLast12Months",
+            "plannedTreatmentNext6Months",
+            "members",
+          ]))
+        ) {
           showErrors();
           return;
         }

@@ -130,8 +130,8 @@ For a rejected body it prints the body and every reason it fails validation. Dat
 
 ## Sheet layout
 
-- **Leads**: one row per submission: reference and timestamp; category (Self Only, Both Self and Family, Family without Self); contact name, mobile and email; sponsor name, nationality and Emirates ID (Family without Self only); member summary (`member_count`, `any_ped`, `any_smoker`, `any_pregnant`, `max_age`); policy start date, previous policy expiry, income range, occupation; `consent_version`. The column list lives in `LEAD_COLUMNS` in `apps/web/worker/rows.ts`.
-- **Members**: one row per insured member, linked by `lead_id`: relation; first, middle and last name; date of birth and age; gender; marital status; nationality; visa emirate, visa file number, passport number; Emirates ID and expiry, or e-visa UID; height and weight; conditions, smoker, pregnant. The column list lives in `MEMBER_COLUMNS`.
+- **Leads**: one row per submission: reference and timestamp; category (Self Only, Both Self and Family, Family without Self); contact name, mobile and email; sponsor name, nationality and Emirates ID (Family without Self only); member summary (`member_count`, `any_ped`, `hospitalized_last_12_months`, `planned_treatment_next_6_months`, `any_smoker`, `any_pregnant`, `max_age`); policy start date, income range, occupation; `consent_version`. The column list lives in `LEAD_COLUMNS` in `apps/web/worker/rows.ts`.
+- **Members**: one row per insured member, linked by `lead_id`: relation; first, middle and last name; date of birth and age; gender; marital status; nationality; visa emirate, Emirates ID; height and weight; conditions, smoker, pregnant. The column list lives in `MEMBER_COLUMNS`.
 
 `sheet:init` writes both header rows from these lists. After changing the columns, run it again and clear any rows written under the old headers.
 
@@ -139,7 +139,7 @@ Both rows are written in a single atomic `batchUpdate`. Cells are written as lit
 
 ## Open items before launch
 
-- **Compliance sign-off:** PED (health) data, height/weight and identity documents (Emirates ID, passport and visa numbers) are stored in Google Sheets, outside the UAE. See UAE Federal Law No. 2 of 2019 and the PDPL. This blocks launch.
+- **Compliance sign-off:** PED (health) data, height/weight and Emirates IDs are stored in Google Sheets, outside the UAE. See UAE Federal Law No. 2 of 2019 and the PDPL. This blocks launch.
 - Confirm the placeholder income ranges and occupations in `packages/shared/src/options.ts`. The first income band must stay at AED 4,000 (Essential Benefits Plan threshold).
 - Legal review of the declaration (`DECLARATION` in `packages/shared/src/options.ts`), including the "Insurance Co" placeholder. Bump `CONSENT_VERSION` whenever the text changes.
 - Data retention: rows are currently kept indefinitely (accepted risk).

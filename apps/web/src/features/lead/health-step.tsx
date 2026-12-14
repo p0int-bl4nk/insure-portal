@@ -33,6 +33,40 @@ interface LifestyleQuestion {
   name: ReturnType<typeof memberField<"smoker" | "pregnant">>;
 }
 
+/** A Yes/No question about everyone being insured. */
+const GroupQuestion = ({
+  name,
+  children,
+}: {
+  name: "hospitalizedLast12Months" | "plannedTreatmentNext6Months";
+  children: string;
+}) => {
+  const { control } = useFormContext<LeadFormValues>();
+  const legendId = `${name}-legend`;
+
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <FieldSet data-invalid={fieldState.invalid || undefined}>
+          <FieldLegend id={legendId} variant="label" className="leading-normal">
+            {children}
+          </FieldLegend>
+          <YesNoChoice
+            aria-labelledby={legendId}
+            value={field.value}
+            onChange={field.onChange}
+            invalid={fieldState.invalid}
+            aria-describedby={describedBy(field.name, fieldState.invalid)}
+          />
+          <FieldError id={errorId(field.name)} errors={[fieldState.error]} />
+        </FieldSet>
+      )}
+    />
+  );
+};
+
 /** "Priya (Spouse)", or just "Spouse" while the name is blank. */
 const memberName = (entry: FormMemberEntry) => {
   const label = memberLabel(entry);
@@ -113,7 +147,8 @@ export const HealthStep = () => {
               variant="label"
               className="leading-normal"
             >
-              Does anyone to be insured have a pre-existing medical condition?
+              Does anyone to be insured have a pre-existing medical condition,
+              or are you taking any regular medicines as advised by the doctor?
             </FieldLegend>
 
             <YesNoChoice
@@ -220,6 +255,15 @@ export const HealthStep = () => {
           })}
         </section>
       )}
+
+      <GroupQuestion name="hospitalizedLast12Months">
+        Has anyone to be insured been hospitalized in the last 12 months?
+      </GroupQuestion>
+
+      <GroupQuestion name="plannedTreatmentNext6Months">
+        Is anyone to be insured planning to undergo any elective treatment in
+        the next 6 months?
+      </GroupQuestion>
 
       {lifestyle.length > 0 && (
         <>

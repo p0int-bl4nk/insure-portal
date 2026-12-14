@@ -38,13 +38,7 @@ const person = (firstName: string, age: number) => ({
   dateOfBirth: dobAged(age),
   nationality: "IN" as const,
   visaEmirate: Emirate.Dubai,
-  documents: {
-    eVisaOnly: false as const,
-    emiratesId: "784-1990-1234567-1",
-    emiratesIdExpiry: addYears(today, 2),
-  },
-  visaFileNumber: "201/2020/1234567",
-  passportNumber: "p1234567",
+  emiratesId: "784-1990-1234567-1",
   heightCm: "175",
   weightKg: "72",
   conditions: [],
@@ -75,9 +69,10 @@ const validLead = (): LeadInput => ({
     children: [{ ...person("Aarav", 4), gender: Gender.Male }],
   },
   hasPed: true,
+  hospitalizedLast12Months: false,
+  plannedTreatmentNext6Months: false,
   policy: {
     startDate: addDays(today, 7),
-    hasPreviousPolicy: false,
   },
   consent: true,
 });
@@ -112,18 +107,6 @@ const issuePaths = (input: unknown) => {
   const result = leadSchema.safeParse(input);
 
   return result.success ? [] : result.error.issues.map((i) => i.path.join("."));
-};
-
-/** Issue paths for a lead whose holder's Emirates ID expires on this date. */
-const selfExpiryIssues = (emiratesIdExpiry: Date) => {
-  const input = validLead();
-  if (input.members.self) {
-    input.members.self.documents = {
-      ...person("Rahul", 34).documents,
-      emiratesIdExpiry,
-    };
-  }
-  return issuePaths(input);
 };
 
 /** Name-field issue paths for a lead whose holder has these names. */
@@ -182,7 +165,6 @@ describe("lead schema", () => {
 
     expect(lead.contact.mobile).toBe("+971501234567");
     expect(lead.members.self?.middleName).toBeUndefined();
-    expect(lead.members.self?.passportNumber).toBe("P1234567");
     expect(lead.members.self?.heightCm).toBe(175);
   });
 
@@ -260,49 +242,24 @@ describe("lead schema", () => {
     expect(issuePaths(input)).toContain("policy.startDate");
   });
 
-  it("accepts an Emirates ID expiring up to 10 years ahead", () => {
-    expect(selfExpiryIssues(addYears(today, 10))).toStrictEqual([]);
-    expect(selfExpiryIssues(addDays(addYears(today, 10), 1))).toStrictEqual([
-      "members.self.documents.emiratesIdExpiry",
-    ]);
-  });
-
-  it("asks for the previous policy's expiry only when there was one", () => {
+  it("validates Emirates IDs", () => {
     const input = validLead();
-
-    expect(
-      issuePaths({
-        ...input,
-        policy: { ...input.policy, hasPreviousPolicy: true },
-      })
-    ).toContain("policy.previousPolicyExpiry");
-  });
-
-  it("switches between Emirates ID and UID with the e-visa answer", () => {
-    const input = validLead();
-    const withDocuments = (documents: object) => ({
-      ...input,
-      members: {
-        ...input.members,
-        spouse: { ...input.members.spouse, documents },
-      },
-    });
-
-    expect(issuePaths(withDocuments({ eVisaOnly: true }))).toContain(
-      "members.spouse.documents.uidNumber"
-    );
-    expect(
-      issuePaths(withDocuments({ eVisaOnly: false, emiratesId: "123" }))
-    ).toContain("members.spouse.documents.emiratesId");
-  });
-
-  it("validates visa file numbers", () => {
-    const input = validLead();
-    if (input.members.self) {
-      input.members.self.visaFileNumber = "2012020";
+    if (input.members.spouse) {
+      input.members.spouse.emiratesId = "123";
     }
 
-    expect(issuePaths(input)).toContain("members.self.visaFileNumber");
+    expect(issuePaths(input)).toContain("members.spouse.emiratesId");
+  });
+
+  it("asks about recent hospitalization and planned treatment", () => {
+    const input: Record<string, unknown> = { ...validLead() };
+    delete input.hospitalizedLast12Months;
+    delete input.plannedTreatmentNext6Months;
+
+    expect(issuePaths(input)).toStrictEqual([
+      "hospitalizedLast12Months",
+      "plannedTreatmentNext6Months",
+    ]);
   });
 
   it("accepts hyphens and apostrophes inside names", () => {
@@ -446,41 +403,6 @@ describe("unasked answers", () => {
 
       expect(lead).not.toHaveProperty("sponsor");
     }
-  });
-
-  it("drops the previous policy's expiry when there wasn't one", () => {
-    const input = validLead();
-    const lead = leadSchema.parse({
-      ...input,
-      policy: { ...input.policy, previousPolicyExpiry: addDays(today, 10) },
-    });
-
-    expect(lead.policy).not.toHaveProperty("previousPolicyExpiry");
-  });
-
-  it("keeps only the ID asked by the e-visa answer", () => {
-    const input = validLead();
-    const { documents } = person("Priya", 31);
-    const lead = leadSchema.parse({
-      ...input,
-      members: {
-        ...input.members,
-        self: {
-          ...input.members.self,
-          documents: { ...documents, uidNumber: "123456" },
-        },
-        spouse: {
-          ...input.members.spouse,
-          documents: { ...documents, eVisaOnly: true, uidNumber: "123456" },
-        },
-      },
-    });
-
-    expect(lead.members.self?.documents).not.toHaveProperty("uidNumber");
-    expect(lead.members.spouse?.documents).toStrictEqual({
-      eVisaOnly: true,
-      uidNumber: "123456",
-    });
   });
 
   it("drops details a relation fixes rather than asks", () => {
