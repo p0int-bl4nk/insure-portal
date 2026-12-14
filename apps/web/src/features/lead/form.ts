@@ -40,9 +40,7 @@ export const newMember = (): ChildValues => ({
   middleName: "",
   lastName: "",
   dateOfBirth: undefined,
-  documents: { eVisaOnly: false, emiratesId: "", emiratesIdExpiry: undefined },
-  visaFileNumber: "",
-  passportNumber: "",
+  emiratesId: "",
   heightCm: "",
   weightKg: "",
   conditions: [],
@@ -83,12 +81,6 @@ type CommonField = keyof NonNullable<MembersFormValues["self"]> &
   keyof NonNullable<MembersFormValues["father"]> &
   keyof ChildValues;
 
-type DocumentsField =
-  | "eVisaOnly"
-  | "emiratesId"
-  | "emiratesIdExpiry"
-  | "uidNumber";
-
 /** Form path of a member, e.g. "members.children.1". */
 export const memberBase = (path: MemberPath) =>
   path[0] === "children"
@@ -100,12 +92,6 @@ export const memberField = <F extends CommonField>(
   path: MemberPath,
   field: F
 ) => `${memberBase(path)}.${field}` as const;
-
-/** Form path of a member's ID document field, e.g. "members.self.documents.uidNumber". */
-export const documentsField = <F extends DocumentsField>(
-  path: MemberPath,
-  field: F
-) => `${memberBase(path)}.documents.${field}` as const;
 
 /** Gender path for the members who are asked it (self, spouse, children). */
 export const genderField = (path: MemberPath) => {
@@ -131,9 +117,7 @@ const DETAIL_FIELDS = [
   "dateOfBirth",
   "nationality",
   "visaEmirate",
-  "documents",
-  "visaFileNumber",
-  "passportNumber",
+  "emiratesId",
   "heightCm",
   "weightKg",
 ] as const satisfies readonly CommonField[];

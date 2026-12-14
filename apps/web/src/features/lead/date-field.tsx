@@ -14,13 +14,11 @@ import {
 import { Input } from "@/components/ui/input";
 
 import { describedBy, errorId } from "./form";
-import type { documentsField, LeadFormValues, memberField } from "./form";
+import type { LeadFormValues, memberField } from "./form";
 
 type DatePath =
   | "policy.startDate"
-  | "policy.previousPolicyExpiry"
-  | ReturnType<typeof memberField<"dateOfBirth">>
-  | ReturnType<typeof documentsField<"emiratesIdExpiry">>;
+  | ReturnType<typeof memberField<"dateOfBirth">>;
 
 interface DateFieldProps {
   name: DatePath;

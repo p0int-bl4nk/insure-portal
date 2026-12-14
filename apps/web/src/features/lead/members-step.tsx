@@ -18,15 +18,14 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { formatEmiratesIdInput, formatVisaFileInput } from "@/lib/utils";
+import { formatEmiratesIdInput } from "@/lib/utils";
 
-import { ChoiceGroup, optionsFrom, YesNoChoice } from "./choice-group";
+import { ChoiceGroup, optionsFrom } from "./choice-group";
 import { EmirateField, NationalityField } from "./combo-field";
 import { DateField } from "./date-field";
 import {
   describedBy,
   detailFields,
-  documentsField,
   errorId,
   formMembers,
   genderField,
@@ -68,37 +67,12 @@ const MemberDetails = ({
   const { path, relation } = entry;
   const base = memberBase(path);
 
-  const eVisaOnly = useWatch({
-    control,
-    name: documentsField(path, "eVisaOnly"),
-  });
   const gender = genderField(path);
   const maritalStatus = maritalStatusField(path);
   const selfMarried = relation === Relation.Self && hasSpouse;
 
   return (
     <div className="flex flex-col gap-5">
-      <Controller
-        control={control}
-        name={documentsField(path, "eVisaOnly")}
-        render={({ field, fieldState }) => (
-          <FieldSet data-invalid={fieldState.invalid || undefined}>
-            <FieldLegend id={`${base}-evisa`} variant="label">
-              I have only an e-visa.
-            </FieldLegend>
-            <YesNoChoice
-              aria-labelledby={`${base}-evisa`}
-              value={field.value}
-              onChange={field.onChange}
-              invalid={fieldState.invalid}
-              aria-describedby={describedBy(field.name, fieldState.invalid)}
-              className="w-40"
-            />
-            <FieldError id={errorId(field.name)} errors={[fieldState.error]} />
-          </FieldSet>
-        )}
-      />
-
       <div className="grid gap-5 md:grid-cols-3 md:items-start md:gap-x-4">
         <TextField
           name={memberField(path, "firstName")}
@@ -204,43 +178,11 @@ const MemberDetails = ({
       <div className="grid gap-5 md:grid-cols-2 md:items-start md:gap-x-4">
         <EmirateField name={memberField(path, "visaEmirate")} />
         <TextField
-          name={memberField(path, "visaFileNumber")}
-          label="Visa file number"
-          description="e.g. 201/2020/1234567. For a 4-part number, type . after the single digit."
-          // Decimal keypads have a "." for the optional one-digit part.
-          inputMode="decimal"
-          format={formatVisaFileInput}
-        />
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2 md:items-start md:gap-x-4">
-        {eVisaOnly ? (
-          <TextField
-            name={documentsField(path, "uidNumber")}
-            label="UID number"
-            inputMode="numeric"
-            maxLength={18}
-          />
-        ) : (
-          <>
-            <TextField
-              name={documentsField(path, "emiratesId")}
-              label="Emirates ID"
-              placeholder="784-1990-1234567-1"
-              inputMode="numeric"
-              format={formatEmiratesIdInput}
-            />
-            <DateField
-              name={documentsField(path, "emiratesIdExpiry")}
-              label="Emirates ID expiry date"
-              window={DATE_WINDOWS.emiratesIdExpiry}
-            />
-          </>
-        )}
-        <TextField
-          name={memberField(path, "passportNumber")}
-          label="Passport number"
-          autoCapitalize="characters"
+          name={memberField(path, "emiratesId")}
+          label="Emirates ID"
+          placeholder="784-1990-1234567-1"
+          inputMode="numeric"
+          format={formatEmiratesIdInput}
         />
       </div>
 

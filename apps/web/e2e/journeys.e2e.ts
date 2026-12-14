@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  answerHistoryNo,
   CHILD,
   chooseCover,
   continueButton,
@@ -11,6 +12,7 @@ import {
   fillPolicy,
   fillSponsor,
   heading,
+  HOSPITALIZED_QUESTION,
   mockLeadApi,
   nextMember,
   MOTHER,
@@ -20,6 +22,7 @@ import {
   SPOUSE,
   start,
   submitButton,
+  TREATMENT_QUESTION,
 } from "./support/lead-form.ts";
 
 // One full journey per category, checked against what reaches the API.
@@ -39,6 +42,8 @@ test.describe("full journeys", { tag: "@journey" }, () => {
     await fillMembers(page, [SELF]);
 
     await pick(page, PED_QUESTION, "No");
+    await pick(page, HOSPITALIZED_QUESTION, "Yes");
+    await pick(page, TREATMENT_QUESTION, "No");
     await pick(page, "Arjun (Self) smokes or uses tobacco", "Yes");
     await continueButton(page).click();
 
@@ -73,8 +78,9 @@ test.describe("full journeys", { tag: "@journey" }, () => {
         occupation: "salaried",
       },
       hasPed: false,
+      hospitalizedLast12Months: true,
+      plannedTreatmentNext6Months: false,
       consent: true,
-      policy: { hasPreviousPolicy: false },
       members: {
         children: [],
         self: {
@@ -84,13 +90,11 @@ test.describe("full journeys", { tag: "@journey" }, () => {
           maritalStatus: "single",
           nationality: "IN",
           visaEmirate: "dubai",
-          visaFileNumber: "201/2020/1234567",
-          passportNumber: "N1234567",
+          emiratesId: "784199012345671",
           heightCm: 175,
           weightKg: 72,
           smoker: true,
           conditions: [],
-          documents: { eVisaOnly: false, emiratesId: "784199012345671" },
         },
       },
     });
@@ -98,7 +102,7 @@ test.describe("full journeys", { tag: "@journey" }, () => {
     expect(lead.members.spouse).toBeUndefined();
   });
 
-  test("Both Self and Family, with conditions, an e-visa child and a previous policy", async ({
+  test("Both Self and Family, with conditions and planned treatment", async ({
     page,
   }) => {
     const submissions = await mockLeadApi(page);
@@ -126,8 +130,6 @@ test.describe("full journeys", { tag: "@journey" }, () => {
       firstName: "Anaya",
       gender: "Female",
       dateOfBirth: CHILD.dateOfBirth,
-      uid: "123456789012",
-      passportNumber: "C7654321",
     });
     await expect(continueButton(page)).toHaveText("Continue");
     await continueButton(page).click();
@@ -138,13 +140,15 @@ test.describe("full journeys", { tag: "@journey" }, () => {
     await page.getByRole("checkbox", { name: "Diabetes" }).check();
     await page.getByRole("button", { name: /^Kabir \(Child 1\)/u }).click();
     await page.getByRole("checkbox", { name: "Asthma / respiratory" }).check();
+    await pick(page, HOSPITALIZED_QUESTION, "No");
+    await pick(page, TREATMENT_QUESTION, "Yes");
 
     await pick(page, "Arjun (Self) smokes or uses tobacco", "No");
     await pick(page, "Priya (Spouse) smokes or uses tobacco", "No");
     await pick(page, "Priya (Spouse) is currently pregnant", "Yes");
     await continueButton(page).click();
 
-    await fillPolicy(page, { previousPolicy: true });
+    await fillPolicy(page);
     await submitButton(page).click();
 
     await expect(
@@ -160,7 +164,8 @@ test.describe("full journeys", { tag: "@journey" }, () => {
     expect(lead).toMatchObject({
       category: "self_and_family",
       hasPed: true,
-      policy: { hasPreviousPolicy: true },
+      hospitalizedLast12Months: false,
+      plannedTreatmentNext6Months: true,
       members: {
         self: {
           maritalStatus: "married",
@@ -176,11 +181,7 @@ test.describe("full journeys", { tag: "@journey" }, () => {
         },
         children: [
           { firstName: "Kabir", conditions: ["respiratory"] },
-          {
-            firstName: "Anaya",
-            gender: "female",
-            documents: { eVisaOnly: true, uidNumber: "123456789012" },
-          },
+          { firstName: "Anaya", gender: "female" },
         ],
       },
     });
@@ -211,6 +212,7 @@ test.describe("full journeys", { tag: "@journey" }, () => {
     await fillMembers(page, [FATHER, MOTHER]);
 
     await pick(page, PED_QUESTION, "No");
+    await answerHistoryNo(page);
     await pick(page, "Raj (Father) smokes or uses tobacco", "No");
     await pick(page, "Sunita (Mother) smokes or uses tobacco", "No");
     // Mother is married but over 55, so pregnancy isn't asked.

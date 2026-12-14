@@ -25,11 +25,7 @@ export interface MemberData {
   dateOfBirth: string;
   nationality: string;
   visaEmirate: string;
-  visaFileNumber: string;
-  /** An e-visa UID instead of the Emirates ID and expiry. */
-  uid?: string;
-  emiratesId?: string;
-  passportNumber: string;
+  emiratesId: string;
   heightCm: string;
   weightKg: string;
 }
@@ -38,7 +34,6 @@ const adult = {
   dateOfBirth: dobForAge(36),
   nationality: "India",
   visaEmirate: "Dubai",
-  visaFileNumber: "201/2020/1234567",
   emiratesId: "784199012345671",
   heightCm: "175",
   weightKg: "72",
@@ -50,17 +45,15 @@ export const SELF: MemberData = {
   lastName: "Mehta",
   gender: "Male",
   maritalStatus: "Single",
-  passportNumber: "N1234567",
 };
 
 export const SPOUSE: MemberData = {
   ...adult,
   firstName: "Priya",
+  emiratesId: "784199212345672",
   lastName: "Mehta",
   gender: "Female",
   dateOfBirth: dobForAge(32),
-  emiratesId: "784199212345672",
-  passportNumber: "N7654321",
   heightCm: "162",
   weightKg: "58",
 };
@@ -68,11 +61,10 @@ export const SPOUSE: MemberData = {
 export const CHILD: MemberData = {
   ...adult,
   firstName: "Kabir",
+  emiratesId: "784202012345673",
   lastName: "Mehta",
   gender: "Male",
   dateOfBirth: dobForAge(6),
-  emiratesId: "784202012345673",
-  passportNumber: "C1234567",
   heightCm: "118",
   weightKg: "21",
 };
@@ -80,21 +72,19 @@ export const CHILD: MemberData = {
 export const FATHER: MemberData = {
   ...adult,
   firstName: "Raj",
+  emiratesId: "784196012345674",
   lastName: "Mehta",
   maritalStatus: "Married",
   dateOfBirth: dobForAge(64),
-  emiratesId: "784196012345674",
-  passportNumber: "F1234567",
 };
 
 export const MOTHER: MemberData = {
   ...adult,
   firstName: "Sunita",
+  emiratesId: "784196512345675",
   lastName: "Mehta",
   maritalStatus: "Married",
   dateOfBirth: dobForAge(60),
-  emiratesId: "784196512345675",
-  passportNumber: "M1234567",
   heightCm: "158",
   weightKg: "60",
 };
@@ -192,7 +182,6 @@ export const fillSponsor = async (page: Page, sponsor = SPONSOR) => {
 
 /** Fills the open member tab. */
 export const fillMember = async (page: Page, member: MemberData) => {
-  await pick(page, "I have only an e-visa.", member.uid ? "Yes" : "No");
   await field(page, "First name").fill(member.firstName);
   await field(page, "Last name").fill(member.lastName);
   if (member.gender) {
@@ -204,14 +193,7 @@ export const fillMember = async (page: Page, member: MemberData) => {
   await field(page, "Date of birth").fill(member.dateOfBirth);
   await choose(page, "Nationality", member.nationality);
   await choose(page, "Emirate of visa issuance", member.visaEmirate);
-  await field(page, "Visa file number").fill(member.visaFileNumber);
-  if (member.uid) {
-    await field(page, "UID number").fill(member.uid);
-  } else {
-    await field(page, "Emirates ID").fill(member.emiratesId ?? "");
-    await field(page, "Emirates ID expiry date").fill(daysFromToday(365));
-  }
-  await field(page, "Passport number").fill(member.passportNumber);
+  await field(page, "Emirates ID").fill(member.emiratesId);
   await field(page, "Height (cm)").fill(member.heightCm);
   await field(page, "Weight (kg)").fill(member.weightKg);
 };
@@ -235,26 +217,25 @@ export const fillMembers = async (page: Page, members: MemberData[]) => {
   await expect(heading(page)).toHaveText("Health details");
 };
 
-export const fillPolicy = async (
-  page: Page,
-  { previousPolicy = false }: { previousPolicy?: boolean } = {}
-) => {
+export const fillPolicy = async (page: Page) => {
   await field(page, "When do you want the policy to start?").fill(
     daysFromToday(7)
   );
-  await pick(
-    page,
-    "Do you have a current or recent health policy?",
-    previousPolicy ? "Yes" : "No"
-  );
-  if (previousPolicy) {
-    await field(page, "Policy expiry date").fill(daysFromToday(20));
-  }
   await page.getByRole("checkbox", { name: /I have read and agree/u }).check();
 };
 
 export const PED_QUESTION =
-  "Does anyone to be insured have a pre-existing medical condition?";
+  "Does anyone to be insured have a pre-existing medical condition, or are you taking any regular medicines as advised by the doctor?";
+export const HOSPITALIZED_QUESTION =
+  "Has anyone to be insured been hospitalized in the last 12 months?";
+export const TREATMENT_QUESTION =
+  "Is anyone to be insured planning to undergo any elective treatment in the next 6 months?";
+
+/** Answers No to the hospitalization and planned treatment questions. */
+export const answerHistoryNo = async (page: Page) => {
+  await pick(page, HOSPITALIZED_QUESTION, "No");
+  await pick(page, TREATMENT_QUESTION, "No");
+};
 
 type Category = Parameters<typeof chooseCover>[1];
 type Cover = Parameters<typeof chooseCover>[2];
@@ -291,6 +272,7 @@ export const reachHealth = async (
 export const reachPolicy = async (page: Page) => {
   await reachHealth(page, "Self Only", {}, [SELF]);
   await pick(page, PED_QUESTION, "No");
+  await answerHistoryNo(page);
   await pick(page, "Arjun (Self) smokes or uses tobacco", "No");
   await continueButton(page).click();
   await expect(heading(page)).toHaveText("Your policy");

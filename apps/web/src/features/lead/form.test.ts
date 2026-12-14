@@ -81,7 +81,7 @@ describe(detailFields, () => {
     const [self] = formMembers(members());
     const fields = self ? detailFields(self) : [];
 
-    expect(fields).toContain("members.self.documents");
+    expect(fields).toContain("members.self.emiratesId");
     expect(fields).toContain("members.self.maritalStatus");
     expect(fields).not.toContain("members.self.smoker");
   });

@@ -9,7 +9,6 @@ import {
   heading,
   mockLeadApi,
   PED_QUESTION,
-  pick,
   reachPolicy,
   submitButton,
 } from "./support/lead-form.ts";
@@ -23,28 +22,10 @@ test.describe("Policy step", () => {
     await reachPolicy(page);
     await submitButton(page).click();
 
-    for (const message of [
-      "Enter a date.",
-      "Answer this question.",
-      "You need to agree to continue.",
-    ]) {
+    for (const message of ["Enter a date.", "You need to agree to continue."]) {
       await expect(page.getByText(message)).toBeVisible();
     }
     expect(submissions).toHaveLength(0);
-  });
-
-  test("asks the previous policy's expiry only if there is one", async ({
-    page,
-  }) => {
-    await reachPolicy(page);
-    const expiry = field(page, "Policy expiry date");
-    const question = "Do you have a current or recent health policy?";
-
-    await expect(expiry).toHaveCount(0);
-    await pick(page, question, "Yes");
-    await expect(expiry).toBeVisible();
-    await pick(page, question, "No");
-    await expect(expiry).toHaveCount(0);
   });
 
   test("the start date must be within 30 days", async ({ page }) => {

@@ -19,8 +19,6 @@ import {
 
 const UAE_MOBILE = /^(?:\+?971|00971|0)?(?<local>5[024568]\d{7})$/u;
 const EMIRATES_ID = /^784\d{12}$/u;
-const VISA_FILE_NUMBER = /^\d{3}\/\d{4}(?:\/\d)?\/\d{2,7}$/u;
-const PASSPORT_NUMBER = /^[A-Z0-9]{5,20}$/u;
 
 // Name rules as the insurer forms define them, plus hyphens and apostrophes
 // inside a name ("Al-Mansoori", "O'Brien").
@@ -78,14 +76,6 @@ export const DATE_WINDOWS = {
   policyStart: ((today) => ({
     from: today,
     to: addDays(today, 30),
-  })) satisfies DateWindow,
-  previousPolicyExpiry: ((today) => ({
-    from: addYears(today, -10),
-    to: addYears(today, 2),
-  })) satisfies DateWindow,
-  emiratesIdExpiry: ((today) => ({
-    from: today,
-    to: addYears(today, 10),
   })) satisfies DateWindow,
 };
 
@@ -198,33 +188,6 @@ export const sponsorSchema = z
 export type Sponsor = z.output<typeof sponsorSchema>;
 export type SponsorInput = z.input<typeof sponsorSchema>;
 
-const documentsSchema = z
-  .discriminatedUnion(
-    "eVisaOnly",
-    [
-      z.object({
-        eVisaOnly: z.literal(false),
-        emiratesId,
-        emiratesIdExpiry: dateWithin(
-          DATE_WINDOWS.emiratesIdExpiry,
-          "Enter an expiry date from today up to 10 years ahead."
-        ),
-      }),
-      z.object({
-        eVisaOnly: z.literal(true),
-        uidNumber: text(
-          /^\d{1,18}$/u,
-          "Enter the UID number.",
-          "Use digits only, up to 18."
-        ),
-      }),
-    ],
-    answerThis
-  )
-  .describe(
-    '"I have only an e-visa" decides whether Emirates ID or UID is asked.'
-  );
-
 const conditions = z
   .array(z.enum(Condition))
   .default([])
@@ -244,17 +207,7 @@ const personFields = (relation: Relation) => ({
   ),
   nationality,
   visaEmirate: choice(Emirate, "Choose the emirate that issued the visa."),
-  documents: documentsSchema,
-  visaFileNumber: text(
-    VISA_FILE_NUMBER,
-    "Enter the visa file number.",
-    "Use the format 201/2020/1234567."
-  ),
-  passportNumber: z
-    .string("Enter the passport number.")
-    .trim()
-    .toUpperCase()
-    .regex(PASSPORT_NUMBER, "Use 5–20 letters and digits."),
+  emiratesId,
   heightCm: measurement(MEASUREMENTS.heightCm, "the height in cm"),
   weightKg: measurement(MEASUREMENTS.weightKg, "the weight in kg"),
   conditions,
@@ -304,21 +257,6 @@ export const membersSchema = z
 export type Members = z.output<typeof membersSchema>;
 export type MembersInput = z.input<typeof membersSchema>;
 
-const previousPolicySchema = z.discriminatedUnion(
-  "hasPreviousPolicy",
-  [
-    z.object({
-      hasPreviousPolicy: z.literal(true),
-      previousPolicyExpiry: dateWithin(
-        DATE_WINDOWS.previousPolicyExpiry,
-        "Enter the expiry date of your current or last policy."
-      ),
-    }),
-    z.object({ hasPreviousPolicy: z.literal(false) }),
-  ],
-  answerThis
-);
-
 export const policySchema = z
   .object({
     startDate: dateWithin(
@@ -326,7 +264,6 @@ export const policySchema = z
       "Choose a date from today up to 30 days ahead."
     ),
   })
-  .and(previousPolicySchema)
   .describe("Step 5: the policy wanted.");
 
 // Ordered member list shared by the form, the rules below and the Sheet rows.
@@ -499,6 +436,8 @@ const leadFields = z.object({
   contact: contactSchema,
   members: membersSchema,
   hasPed: z.boolean(answerThis),
+  hospitalizedLast12Months: z.boolean(answerThis),
+  plannedTreatmentNext6Months: z.boolean(answerThis),
   policy: policySchema,
   consent: z
     .boolean()
