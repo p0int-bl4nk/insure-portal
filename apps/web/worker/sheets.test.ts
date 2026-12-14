@@ -191,4 +191,33 @@ describe(ensureTabs, () => {
 
     expect(created.toSorted()).toStrictEqual(["Leads", "Members"]);
   });
+
+  it("clears header cells past a shorter header row", async () => {
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(metadataResponse())
+      .mockResolvedValueOnce(
+        Response.json({
+          sheets: [
+            {
+              properties: {
+                title: "Leads",
+                gridProperties: { columnCount: 5 },
+              },
+            },
+          ],
+        })
+      )
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+
+    await ensureTabs(ACCOUNT, SHEET, { Leads: ["First", "Last"] });
+
+    const body = JSON.parse(fetchMock.mock.calls.at(-1)?.[1].body);
+    expect(body.requests[0].updateCells.range).toMatchObject({
+      startRowIndex: 0,
+      endRowIndex: 1,
+      startColumnIndex: 2,
+      endColumnIndex: 5,
+    });
+  });
 });
